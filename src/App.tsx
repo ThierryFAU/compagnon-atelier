@@ -1226,34 +1226,34 @@ function ZonesTol(props: {
   return (
     <svg viewBox="0 0 660 170" className="w-full">
       {/* ligne du nominal (zéro) */}
-      <line x1={x(0)} y1={20} x2={x(0)} y2={150} stroke="#94a3b8" strokeDasharray="5 5" strokeWidth={1} />
-      <text x={x(0)} y={15} fontSize={10} fill="#94a3b8" textAnchor="middle">
+      <line x1={x(0)} y1={20} x2={x(0)} y2={150} className="stroke-slate-400" strokeDasharray="5 5" strokeWidth={1} />
+      <text x={x(0)} y={15} fontSize={10} className="fill-slate-400" textAnchor="middle">
         nominal (0)
       </text>
       {/* zone alésage */}
-      <rect x={x(props.trou.inf)} y={yT} width={larg(props.trou.inf, props.trou.sup)} height={26} rx={3} fill="#38bdf8" />
-      <text x={10} y={yT + 17} fontSize={11} fill="#7dd3fc">
+      <rect x={x(props.trou.inf)} y={yT} width={larg(props.trou.inf, props.trou.sup)} height={26} rx={3} className="fill-sky-400" />
+      <text x={10} y={yT + 17} fontSize={11} className="fill-sky-300">
         Alésage {props.lA}{props.qA}
       </text>
-      <text x={x(props.trou.inf)} y={yT + 42} fontSize={10} fill="#e2e8f0" textAnchor="middle">
+      <text x={x(props.trou.inf)} y={yT + 42} fontSize={10} className="fill-slate-200" textAnchor="middle">
         {sgn(props.trou.inf)}
       </text>
-      <text x={x(props.trou.sup)} y={yT + 42} fontSize={10} fill="#e2e8f0" textAnchor="middle">
+      <text x={x(props.trou.sup)} y={yT + 42} fontSize={10} className="fill-slate-200" textAnchor="middle">
         {sgn(props.trou.sup)}
       </text>
       {/* zone arbre */}
-      <rect x={x(props.arb.inf)} y={yR} width={larg(props.arb.inf, props.arb.sup)} height={26} rx={3} fill="#fbbf24" />
-      <text x={10} y={yR + 17} fontSize={11} fill="#fcd34d">
+      <rect x={x(props.arb.inf)} y={yR} width={larg(props.arb.inf, props.arb.sup)} height={26} rx={3} className="fill-amber-400" />
+      <text x={10} y={yR + 17} fontSize={11} className="fill-amber-300">
         Arbre {props.lR}{props.qR}
       </text>
-      <text x={x(props.arb.inf)} y={yR - 6} fontSize={10} fill="#e2e8f0" textAnchor="middle">
+      <text x={x(props.arb.inf)} y={yR - 6} fontSize={10} className="fill-slate-200" textAnchor="middle">
         {sgn(props.arb.inf)}
       </text>
-      <text x={x(props.arb.sup)} y={yR - 6} fontSize={10} fill="#e2e8f0" textAnchor="middle">
+      <text x={x(props.arb.sup)} y={yR - 6} fontSize={10} className="fill-slate-200" textAnchor="middle">
         {sgn(props.arb.sup)}
       </text>
       {/* échelle */}
-      <text x={650} y={166} fontSize={9} fill="#64748b" textAnchor="end">
+      <text x={650} y={166} fontSize={9} className="fill-slate-500" textAnchor="end">
         écarts en µm
       </text>
     </svg>
@@ -2874,9 +2874,575 @@ function GestionMatieres(props: {
   );
 }
 
+/* =========================================================================
+   QUIZ D'ATELIER
+   Questions à choix pour ancrer les notions de l'app. Règle de cohérence :
+   chaque réponse s'appuie sur les données de l'app elle-même (tables IT,
+   tableau de filetage, aide-mémoire G/M-code). Une question du quiz qui
+   contredirait une fiche de l'app serait un bug, pas une nuance.
+   ========================================================================= */
+
+type DomaineQuiz = "Coupe" | "Programmation" | "Tolérances" | "Filetage";
+
+interface QuestionQuiz {
+  domaine: DomaineQuiz;
+  q: string;
+  choix: string[];
+  bonne: number; // index de la bonne réponse dans choix (0 à 3)
+  expl: string;
+}
+
+const DOMAINES_QUIZ: DomaineQuiz[] = [
+  "Coupe",
+  "Programmation",
+  "Tolérances",
+  "Filetage",
+];
+
+const QUIZ: QuestionQuiz[] = [
+  /* ----- Coupe ----- */
+  {
+    domaine: "Coupe",
+    q: "Quelle formule donne le régime broche n (tr/min) ?",
+    choix: [
+      "n = Vc × π × D / 1000",
+      "n = Vc × 1000 / (π × D)",
+      "n = π × D / (Vc × 1000)",
+      "n = Vc × D / 1000",
+    ],
+    bonne: 1,
+    expl:
+      "Vc est en m/min, D en mm : le ×1000 convertit les mètres en millimètres pour que la formule soit homogène. Voir l'aide-mémoire, onglet Formules.",
+  },
+  {
+    domaine: "Coupe",
+    q: "En fraisage, la vitesse d'avance table Vf vaut :",
+    choix: [
+      "Vf = n × fz",
+      "Vf = n × z × fz",
+      "Vf = fz × z",
+      "Vf = n / (z × fz)",
+    ],
+    bonne: 1,
+    expl:
+      "n tours/min × z dents par tour × fz mm/dent = mm/min. Oublier le nombre de dents est l'erreur classique du débutant.",
+  },
+  {
+    domaine: "Coupe",
+    q: "Une avance par dent fz inférieure à 0,03 mm provoque plutôt :",
+    choix: [
+      "un copeau trop épais qui casse l'outil",
+      "un frottement au lieu d'une coupe : usure abrasive rapide",
+      "un meilleur état de surface",
+      "une charge broche excessive",
+    ],
+    bonne: 1,
+    expl:
+      "Sous une certaine épaisseur, le tranchant ne coupe plus, il frotte et s'use. Le calculateur de l'app affiche cet avertissement.",
+  },
+  {
+    domaine: "Coupe",
+    q: "En perçage, l'avance fn est :",
+    choix: [
+      "fixe, indépendante du foret",
+      "proportionnelle au Ø du foret (fn = coef × Ø)",
+      "proportionnelle à la profondeur",
+      "proportionnelle à la Vc",
+    ],
+    bonne: 1,
+    expl:
+      "Un gros foret a plus de matière au taillant et supporte plus d'avance : c'est pour ça que la base stocke un coefficient, pas une valeur figée.",
+  },
+  {
+    domaine: "Coupe",
+    q: "Vous doublez la profondeur de passe ap (Vc et avances inchangées). La puissance de coupe Pc :",
+    choix: [
+      "double",
+      "est divisée par deux",
+      "ne change pas",
+      "quadruple",
+    ],
+    bonne: 0,
+    expl:
+      "Q = ap × ae × Vf : le volume enlevé double, et Pc = Q × kc / 60000 le double avec lui. C'est le sens de la jauge de charge du calculateur.",
+  },
+  {
+    domaine: "Coupe",
+    q: "La charge machine au-delà de 80 % de la puissance broche est déconseillée parce que :",
+    choix: [
+      "la broche s'arrête net à 81 %",
+      "il n'y a plus de réserve pour les variations de matière et de copeau",
+      "le variateur chauffe le liquide de coupe",
+      "c'est une norme ISO imposée",
+    ],
+    bonne: 1,
+    expl:
+      "La charge réelle oscille en permanence : sans réserve, chaque dureté locale fait caler ou souffrir la broche. L'app l'explique sous sa jauge.",
+  },
+  /* ----- Programmation ----- */
+  {
+    domaine: "Programmation",
+    q: "Le G00 correspond à :",
+    choix: [
+      "une interpolation linéaire en coupe",
+      "un positionnement rapide, jamais en coupe",
+      "un cycle de perçage",
+      "un retour au point d'origine machine",
+    ],
+    bonne: 1,
+    expl:
+      "G00 déplace les axes à la vitesse maximale de la machine : positionnement uniquement, la coupe se fait en G01/G02/G03.",
+  },
+  {
+    domaine: "Programmation",
+    q: "G01 est actif. Le bloc suivant ne contient que des coordonnées X, Y, Z. Que fait la machine ?",
+    choix: [
+      "elle accélère en rapide vers ces points",
+      "elle avance en travail (vitesse F) vers ces points",
+      "elle ignore le bloc : G01 n'est pas répété",
+      "elle exécute un cycle de perçage",
+    ],
+    bonne: 1,
+    expl:
+      "G01 est modal : il reste actif tant qu'un code du même groupe (G00, G02, G03...) n'est pas appelé. Un bloc de coordonnées seul continue en travail.",
+  },
+  {
+    domaine: "Programmation",
+    q: "Quel cycle faut-il pour un perçage profond avec évacuation des copeaux par paliers ?",
+    choix: ["G81", "G83", "G54", "M08"],
+    bonne: 1,
+    expl:
+      "G83 remonte le foret hors du trou à chaque palier pour évacuer les copeaux (débourrage). G81 est le cycle simple, sans retrait intermédiaire.",
+  },
+  {
+    domaine: "Programmation",
+    q: "M03 signifie :",
+    choix: [
+      "broche en sens horaire",
+      "broche en sens anti-horaire",
+      "arrêt de broche",
+      "changement d'outil",
+    ],
+    bonne: 0,
+    expl:
+      "M03 lance la broche en sens horaire, sens normal de coupe pour un outil à droite. M04 est l'inverse, M05 l'arrêt.",
+  },
+  {
+    domaine: "Programmation",
+    q: "M08 commande :",
+    choix: [
+      "l'arrêt de l'arrosage",
+      "l'arrosage normal",
+      "l'ouverture de la porte",
+      "la fin de programme",
+    ],
+    bonne: 1,
+    expl:
+      "M08 lance l'arrosage normal (flood). M09 l'arrête. M07 active le second circuit selon la machine (brume, gicleurs).",
+  },
+  {
+    domaine: "Programmation",
+    q: "Le G54 sert à :",
+    choix: [
+      "déclarer la vitesse de broche",
+      "appeler le décalage d'origine pièce n°1",
+      "activer la compensation d'outil",
+      "programmer une temporisation",
+    ],
+    bonne: 1,
+    expl:
+      "G54 appelle le jeu de décalages mémorisé qui relie le zéro programme au zéro machine. G55, G56... appellent les suivants.",
+  },
+  /* ----- Tolérances ----- */
+  {
+    domaine: "Tolérances",
+    q: "Dans Ø25 H7/g6, le H majuscule désigne :",
+    choix: [
+      "l'arbre",
+      "l'alésage (le trou)",
+      "la qualité de fabrication",
+      "le jeu minimal",
+    ],
+    bonne: 1,
+    expl:
+      "Majuscule = alésage, minuscule = arbre. C'est la première règle de lecture de l'onglet Tolérances.",
+  },
+  {
+    domaine: "Tolérances",
+    q: "La position H pour un alésage signifie :",
+    choix: [
+      "écart supérieur nul (ES = 0)",
+      "écart inférieur nul (EI = 0)",
+      "zone centrée sur le nominal",
+      "zone entièrement sous le nominal",
+    ],
+    bonne: 1,
+    expl:
+      "H : tout l'intervalle est au-dessus du nominal, de 0 à +IT. Symétriquement, h pour un arbre va de 0 à -IT.",
+  },
+  {
+    domaine: "Tolérances",
+    q: "Pour un Ø nominal de 25 mm (tranche 18-30), l'IT7 vaut :",
+    choix: ["9 µm", "13 µm", "21 µm", "33 µm"],
+    bonne: 2,
+    expl:
+      "La tranche 18-30 en IT7 donne 21 µm : H7 sur Ø25 va donc de 25,000 à 25,021 mm. Vérifiable dans le décodeur de l'onglet Tolérances.",
+  },
+  {
+    domaine: "Tolérances",
+    q: "Le jeu d'un ajustement se calcule :",
+    choix: [
+      "arbre − alésage",
+      "alésage − arbre",
+      "nominal − alésage",
+      "moyenne des deux",
+    ],
+    bonne: 1,
+    expl:
+      "Jeu = alésage − arbre. Négatif, le même calcul mesure un serrage : c'est ce que fait le décodeur de l'app.",
+  },
+  {
+    domaine: "Tolérances",
+    q: "L'ajustement Ø25 H7/g6 est :",
+    choix: [
+      "serré (serrage garanti)",
+      "avec jeu, guidage précis",
+      "incertain : jeu ou serrage selon les pièces",
+      "indémontable",
+    ],
+    bonne: 1,
+    expl:
+      "H7/g6 : jeu mini 7 µm, jeu maxi 41 µm sur Ø25. Toujours du jeu, mais peu : le classique du guidage précis.",
+  },
+  {
+    domaine: "Tolérances",
+    q: "La norme ISO 2768 (tolérances générales) s'applique :",
+    choix: [
+      "aux cotes du plan qui ne portent aucune tolérance indiquée",
+      "à tous les ajustements H7",
+      "aux filets uniquement",
+      "aux cotes angulaires uniquement",
+    ],
+    bonne: 0,
+    expl:
+      "Sans tolérance sur le plan, la classe ISO 2768 (ex. m) fixe les limites par défaut selon la dimension. Une tolérance explicite prime toujours.",
+  },
+  /* ----- Filetage ----- */
+  {
+    domaine: "Filetage",
+    q: "Avant-trou de taraudage pour un filetage ISO M8 (taraudage par coupe) :",
+    choix: ["6,8 mm", "7,4 mm", "7,0 mm", "8,0 mm"],
+    bonne: 0,
+    expl:
+      "Règle approchée : Ø nominal − pas, soit 8 − 1,25. Le tableau de l'onglet Filetage donne 6,8 mm.",
+  },
+  {
+    domaine: "Filetage",
+    q: "Le pas d'un filetage ISO M10 standard est :",
+    choix: ["1,0 mm", "1,25 mm", "1,5 mm", "2,0 mm"],
+    bonne: 2,
+    expl:
+      "M10 standard : pas 1,5 mm (le pas fin M10f a 1,25 mm). Les pas sont listés dans l'onglet Filetage.",
+  },
+  {
+    domaine: "Filetage",
+    q: "Un filet UNF par rapport à un UNC de même diamètre :",
+    choix: [
+      "a un pas plus fin",
+      "a un pas plus gros",
+      "est conique",
+      "est métrique converti",
+    ],
+    bonne: 0,
+    expl:
+      "UNC = pas gros (Unified Coarse), UNF = pas fin (Unified Fine), mêmes Ø en pouces. Les deux familles sont dans l'onglet Filetage.",
+  },
+  {
+    domaine: "Filetage",
+    q: "Le filetage G (BSP) est :",
+    choix: [
+      "cylindrique, l'étanchéité vient d'un joint",
+      "conique, l'étanchéité vient des filets",
+      "un filet trapézoïdal",
+      "réservé aux raccords hydrauliques haute pression",
+    ],
+    bonne: 0,
+    expl:
+      "G est le filet gaz cylindrique (parallèle) : l'étanchéité se fait sur portée/joint, pas sur le filet. Le Rp conique existe pour l'étanchéité sur filet.",
+  },
+  {
+    domaine: "Filetage",
+    q: "Le filetage NPT assure son étanchéité :",
+    choix: [
+      "sur la portée conique des flancs de filet",
+      "par un joint plat au fond du trou",
+      "par le fond de perçage",
+      "il n'est jamais étanche seul",
+    ],
+    bonne: 0,
+    expl:
+      "NPT (américain) est conique : le serrage des flancs sur la portée conique fait l'étanchéité, souvent aidée par ruban ou pâte.",
+  },
+  {
+    domaine: "Filetage",
+    q: "Pour un filetage M8 formé par déformation (pas par coupe), l'avant-trou est d'environ :",
+    choix: ["6,8 mm", "7,4 mm", "8,0 mm", "5,0 mm"],
+    bonne: 1,
+    expl:
+      "Le roulage déplace la matière au lieu de l'enlever : l'avant-trou est plus proche du nominal. L'onglet Filetage affiche les deux valeurs côte à côte (coupe / déformation).",
+  },
+];
+
+function Quiz() {
+  const [domaine, setDomaine] = useState<DomaineQuiz | "Tous">("Tous");
+  const [enCours, setEnCours] = useState(false);
+  const [fini, setFini] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [score, setScore] = useState(0);
+  const [repondu, setRepondu] = useState<number | null>(null);
+
+  // Les questions sont lues dans l'ordre du tableau : pas de hasard,
+  // pour que réviser soit reprendre les mêmes bases dans le même ordre.
+  const questions =
+    domaine === "Tous" ? QUIZ : QUIZ.filter((q) => q.domaine === domaine);
+  const q = questions[Math.min(idx, questions.length - 1)];
+
+  const lancer = () => {
+    setEnCours(true);
+    setFini(false);
+    setIdx(0);
+    setScore(0);
+    setRepondu(null);
+  };
+
+  const choisir = (i: number) => {
+    if (repondu !== null) return; // une seule réponse par question
+    setRepondu(i);
+    if (i === q.bonne) setScore((s) => s + 1);
+  };
+
+  const suivante = () => {
+    if (idx + 1 >= questions.length) {
+      setEnCours(false);
+      setFini(true);
+      setRepondu(null);
+    } else {
+      setIdx((i) => i + 1);
+      setRepondu(null);
+    }
+  };
+
+  const changerDomaine = (d: DomaineQuiz | "Tous") => {
+    setDomaine(d);
+    setEnCours(false);
+    setFini(false);
+    setRepondu(null);
+  };
+
+  /* Choix du domaine */
+  if (!enCours && !fini) {
+    return (
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h2 className="text-sm font-semibold text-slate-100">
+          Quiz d'atelier
+        </h2>
+        <p className="mt-1 text-xs text-slate-400">
+          Les questions reprennent les données de l'app : formules, G/M-code,
+          tolérances ISO 286 et filetage. Chaque réponse est expliquée, et
+          renvoie à l'onglet concerné quand tu veux creuser.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(["Tous", ...DOMAINES_QUIZ] as (DomaineQuiz | "Tous")[]).map((d) => (
+            <button
+              key={d}
+              onClick={() => changerDomaine(d)}
+              className={
+                "rounded-lg border px-3 py-1.5 text-xs font-medium transition " +
+                (domaine === d
+                  ? "border-amber-400 bg-amber-400/10 text-amber-300"
+                  : "border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-500")
+              }
+            >
+              {d === "Tous" ? "Tous domaines" : d}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={lancer}
+          className="mt-4 rounded-lg border border-amber-400 bg-amber-400/10 px-4 py-1.5 text-sm font-medium text-amber-300 transition hover:bg-amber-400/20"
+        >
+          Commencer ({questions.length} questions)
+        </button>
+      </section>
+    );
+  }
+
+  /* Résultat */
+  if (fini) {
+    const pct = (score / questions.length) * 100;
+    const verdict =
+      pct >= 80
+        ? "Solide. Tu maîtrises les bases de l'app."
+        : pct >= 50
+          ? "Correct, mais quelques révisions valent le coup."
+          : "À revoir : reprends les onglets concernés, puis retente.";
+    return (
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-center">
+        <h2 className="text-sm font-semibold text-slate-100">Résultat</h2>
+        <div className="mt-3 text-4xl font-bold text-amber-300">
+          {score} / {questions.length}
+        </div>
+        <p className="mt-2 text-sm text-slate-300">{verdict}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={lancer}
+            className="rounded-lg border border-amber-400 bg-amber-400/10 px-4 py-1.5 text-sm font-medium text-amber-300 transition hover:bg-amber-400/20"
+          >
+            Recommencer
+          </button>
+          <button
+            onClick={() => changerDomaine(domaine)}
+            className="rounded-lg border border-slate-700 bg-slate-800/50 px-4 py-1.5 text-sm text-slate-300 transition hover:border-slate-500"
+          >
+            Changer de domaine
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  /* Question en cours */
+  return (
+    <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+      <div className="mb-3 flex items-center justify-between text-xs">
+        <span className="font-medium text-slate-400">
+          Question {idx + 1} / {questions.length}
+          <span className="ml-2 rounded-full border border-slate-700 px-2 py-0.5 text-[10px] text-slate-300">
+            {q.domaine}
+          </span>
+        </span>
+        <span className="text-slate-400">Score : {score}</span>
+      </div>
+      <p className="text-sm font-medium text-slate-100">{q.q}</p>
+      <div className="mt-3 space-y-2">
+        {q.choix.map((c, i) => {
+          // Après réponse : la bonne en vert, la mauvaise choisie en rouge.
+          const etat =
+            repondu === null
+              ? "inactif"
+              : i === q.bonne
+                ? "bonne"
+                : i === repondu
+                  ? "mauvaise"
+                  : "neutre";
+          const style =
+            etat === "bonne"
+              ? "border-emerald-400 bg-emerald-500/10 text-emerald-300"
+              : etat === "mauvaise"
+                ? "border-red-500 bg-red-500/10 text-red-200"
+                : etat === "neutre"
+                  ? "border-slate-700 bg-slate-800/40 text-slate-400"
+                  : "border-slate-700 bg-slate-800/50 text-slate-200 hover:border-amber-400 hover:text-amber-300";
+          return (
+            <button
+              key={i}
+              onClick={() => choisir(i)}
+              disabled={repondu !== null && etat === "neutre"}
+              className={
+                "w-full rounded-xl border p-2.5 text-left text-sm transition " +
+                style
+              }
+            >
+              {c}
+            </button>
+          );
+        })}
+      </div>
+      {repondu !== null && (
+        <div className="mt-3 rounded-xl border border-slate-700/60 bg-slate-800/40 p-3 text-xs leading-relaxed text-slate-300">
+          <span
+            className={
+              "font-semibold " +
+              (repondu === q.bonne ? "text-emerald-300" : "text-red-200")
+            }
+          >
+            {repondu === q.bonne ? "Exact. " : "Non. "}
+          </span>
+          {q.expl}
+        </div>
+      )}
+      {repondu !== null && (
+        <button
+          onClick={suivante}
+          className="mt-3 rounded-lg border border-amber-400 bg-amber-400/10 px-4 py-1.5 text-sm font-medium text-amber-300 transition hover:bg-amber-400/20"
+        >
+          {idx + 1 >= questions.length ? "Voir le résultat" : "Question suivante"}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/* =========================================================================
+   THÈME CLAIR
+   Stratégie : le code des composants n'est pas touché. Une classe
+   « theme-clair » posée sur la racine sert de sélecteur d'ancrage, et
+   cette feuille redéfinit les couleurs des classes Tailwind utilisées
+   par l'app (inventaire exhaustif vérifié). En CSS, un sélecteur double
+   (.theme-clair .bg-slate-900) est plus spécifique que la classe seule,
+   donc il gagne sans conflit ; en thème sombre, aucune règle ne s'applique.
+   Les classes à opacité (bg-slate-800/50) exigent un antislash devant le
+   / dans le sélecteur. Le SVG suit le thème grâce à ses classes
+   fill-quelque-chose et stroke-quelque-chose (jamais de séquence étoile
+   barre oblique dans un commentaire : elle le ferme, même en plein milieu
+   d'une phrase ; c'est exactement le bug qui vient de se produire).
+   ========================================================================= */
+
+function StylesThemeClair() {
+  return (
+    <style>{`
+.theme-clair.bg-slate-950, .theme-clair .bg-slate-950 { background-color: #f1f5f9; }
+.theme-clair .bg-slate-900 { background-color: #ffffff; }
+.theme-clair .bg-slate-800 { background-color: #e2e8f0; }
+.theme-clair .bg-slate-800\\/50 { background-color: rgb(226 232 240 / 0.6); }
+.theme-clair .bg-slate-800\\/40 { background-color: rgb(241 245 249 / 0.85); }
+.theme-clair .bg-slate-800\\/60 { background-color: rgb(255 255 255 / 0.9); }
+.theme-clair .bg-amber-400\\/10 { background-color: rgb(217 119 6 / 0.12); }
+.theme-clair .bg-amber-400\\/20 { background-color: rgb(217 119 6 / 0.18); }
+.theme-clair .bg-amber-500\\/10 { background-color: rgb(217 119 6 / 0.10); }
+.theme-clair .bg-red-500\\/10 { background-color: rgb(185 28 28 / 0.08); }
+.theme-clair .bg-emerald-500\\/10 { background-color: rgb(4 120 87 / 0.10); }
+.theme-clair .border-slate-800 { border-color: #cbd5e1; }
+.theme-clair .border-slate-700 { border-color: #94a3b8; }
+.theme-clair .border-slate-700\\/60 { border-color: rgb(148 163 184 / 0.5); }
+.theme-clair .border-slate-600 { border-color: #94a3b8; }
+.theme-clair .border-slate-500 { border-color: #94a3b8; }
+.theme-clair .border-red-500\\/40 { border-color: rgb(185 28 28 / 0.45); }
+.theme-clair .border-emerald-400 { border-color: #059669; }
+.theme-clair.text-slate-100, .theme-clair .text-slate-100 { color: #0f172a; }
+.theme-clair .text-slate-50 { color: #0f172a; }
+.theme-clair .text-slate-200 { color: #1e293b; }
+.theme-clair .text-slate-300 { color: #334155; }
+.theme-clair .text-slate-400 { color: #475569; }
+.theme-clair .text-slate-500 { color: #64748b; }
+.theme-clair .text-amber-300 { color: #b45309; }
+.theme-clair .text-amber-200 { color: #92400e; }
+.theme-clair .text-red-200 { color: #b91c1c; }
+.theme-clair .text-red-300 { color: #b91c1c; }
+.theme-clair .text-emerald-300 { color: #047857; }
+.theme-clair .fill-slate-200 { fill: #334155; }
+.theme-clair .fill-slate-400 { fill: #64748b; }
+.theme-clair .fill-slate-500 { fill: #475569; }
+.theme-clair .fill-sky-300 { fill: #0369a1; }
+.theme-clair .fill-amber-300 { fill: #92400e; }
+.theme-clair .stroke-slate-400 { stroke: #94a3b8; }
+`}</style>
+  );
+}
+
 export default function App() {
   /* ----- Vue active : calculateur / aide-mémoire / filets ISO ----- */
-  const [vue, setVue] = useState<"calcul" | "aide" | "filets" | "tolerances" | "matieres">("calcul");
+  const [vue, setVue] = useState<"calcul" | "aide" | "filets" | "tolerances" | "matieres" | "quiz">("calcul");
 
   /* ----- Saisie : paramètres de coupe ----- */
   const [op, setOp] = useState<Op>("fraisage");
@@ -2911,6 +3477,29 @@ export default function App() {
   // Familles dérivées de la base éditable : une famille créée par
   // l'utilisateur doit apparaître dans le select du calculateur.
   const famillesAffichees = Array.from(new Set(matieres.map((m) => m.famille)));
+
+  /* ----- Thème clair/sombre : préférence mémorisée par navigateur ----- */
+  const [themeClair, setThemeClair] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("assistant-coupe-theme") === "clair";
+    } catch {
+      return false;
+    }
+  });
+  const basculerTheme = () => {
+    setThemeClair((t) => {
+      const nouveau = !t;
+      try {
+        window.localStorage.setItem(
+          "assistant-coupe-theme",
+          nouveau ? "clair" : "sombre"
+        );
+      } catch {
+        /* stockage indisponible : le choix restera celui de la session */
+      }
+      return nouveau;
+    });
+  };
 
   /* ----- Calcul : tout est dérivé, recalculé à chaque frappe ----- */
   const calc = useMemo(() => {
@@ -3020,18 +3609,37 @@ export default function App() {
   const puPct = Math.min(100, (calc.pMachine / Math.max(pmax, 0.1)) * 100);
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 text-slate-100 sm:p-6">
+    <div
+      className={
+        "min-h-screen bg-slate-950 p-4 text-slate-100 sm:p-6" +
+        (themeClair ? " theme-clair" : "")
+      }
+    >
+      <StylesThemeClair />
       <div className="mx-auto max-w-6xl">
-        {/* En-tête */}
-        <header className="mb-4">
-          <h1 className="text-xl font-bold text-slate-50 sm:text-2xl">
-            Compagnon d'atelier
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Vitesse de rotation, avance et puissance estimées à partir de la matière,
-            de l'opération et de l'outil. Les plages sont des points de départ : le
-            catalogue du fabricant de l'outil reste la référence.
-          </p>
+        {/* En-tête, avec la bascule de thème à droite */}
+        <header className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold text-slate-50 sm:text-2xl">
+              Compagnon d'atelier
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              Vitesse de rotation, avance et puissance estimées à partir de la matière,
+              de l'opération et de l'outil. Les plages sont des points de départ : le
+              catalogue du fabricant de l'outil reste la référence.
+            </p>
+          </div>
+          <button
+            onClick={basculerTheme}
+            title={
+              themeClair
+                ? "Repasser en thème sombre"
+                : "Passer en thème clair (préférence mémorisée)"
+            }
+            className="shrink-0 rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-1.5 text-sm transition hover:border-amber-400"
+          >
+            {themeClair ? "🌙" : "☀️"}
+          </button>
         </header>
 
         {/* Onglets : calculateur / aide-mémoire */}
@@ -3092,6 +3700,17 @@ export default function App() {
             }
           >
             Matériaux
+          </button>
+          <button
+            onClick={() => setVue("quiz")}
+            className={
+              "rounded-lg border px-4 py-1.5 text-sm font-medium transition " +
+              (vue === "quiz"
+                ? "border-amber-400 bg-amber-400/10 text-amber-300"
+                : "border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-500")
+            }
+          >
+            Quiz
           </button>
         </div>
 
@@ -3443,6 +4062,7 @@ export default function App() {
             stockageOk={stockageOk}
           />
         )}
+        {vue === "quiz" && <Quiz />}
       </div>
     </div>
   );
