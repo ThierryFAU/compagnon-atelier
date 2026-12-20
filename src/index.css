@@ -1,0 +1,9 @@
+/* Tailwind v4 : une seule ligne suffit, le plugin Vite scanne le code. */
+@import "tailwindcss";
+
+/* slate-950 : évite le flash blanc au démarrage, avant que React ne
+   prenne le relais avec sa propre classe min-h-screen bg-slate-950. */
+body {
+  margin: 0;
+  background: #020617;
+}
